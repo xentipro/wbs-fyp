@@ -42,9 +42,6 @@ export function UserNav() {
           <DropdownMenuItem asChild>
             <Link href="/dashboard/billing">Billing</Link>
           </DropdownMenuItem>
-           <DropdownMenuItem asChild>
-            <Link href="/admin">Admin</Link>
-          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
