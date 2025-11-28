@@ -1,16 +1,12 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/common/logo';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function LoginPage() {
-  const loginBg = PlaceHolderImages.find(img => img.id === 'login-bg');
-
   return (
-    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
+    <div className="w-full lg:grid lg:min-h-screen">
       <div className="flex items-center justify-center py-12">
         <div className="mx-auto grid w-[350px] gap-6">
           <div className="grid gap-2 text-center">
@@ -45,18 +41,6 @@ export default function LoginPage() {
             </Link>
           </div>
         </div>
-      </div>
-      <div className="hidden bg-muted lg:block">
-        {loginBg && (
-          <Image
-            src={loginBg.imageUrl}
-            alt={loginBg.description}
-            data-ai-hint={loginBg.imageHint}
-            width="1920"
-            height="1080"
-            className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-          />
-        )}
       </div>
     </div>
   );

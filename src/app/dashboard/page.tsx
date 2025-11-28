@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { MeterReadingForm } from "@/components/dashboard/meter-reading-form"
-import { UsageOverviewChart } from "@/components/dashboard/usage-overview-chart"
 import { billingHistory, usageData } from "@/lib/data"
 
 export default function DashboardPage() {
@@ -79,18 +78,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardHeader>
-            <CardTitle>Usage Overview</CardTitle>
-            <CardDescription>
-                Your water consumption over the last 7 months.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pl-2">
-            <UsageOverviewChart />
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 md:gap-8">
         <Card>
             <CardHeader>
                 <CardTitle>Submit Meter Reading</CardTitle>
