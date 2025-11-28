@@ -49,25 +49,6 @@ export default function DashboardLayout({
                 <span className="sr-only">Water Billing System</span>
             </Link>
             <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6 flex-1 justify-center">
-            
-            <Link
-                href="/dashboard"
-                className="text-foreground transition-colors hover:text-foreground"
-            >
-                Dashboard
-            </Link>
-            <Link
-                href="/dashboard/billing"
-                className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-                Billing
-            </Link>
-            <Link
-                href="/dashboard/profile"
-                className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-                Profile
-            </Link>
             </nav>
             <div className="ml-auto">
                 <UserNav />
