@@ -40,15 +40,15 @@ export default function AdminLayout({
      <div className="flex min-h-screen w-full flex-col">
        <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-50">
         <NavMenu menuItems={menuItems} />
-        <div className="flex w-full items-center justify-between gap-4">
-          <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
-            <Link
-              href="/admin"
-              className="flex items-center gap-2 text-lg font-semibold md:text-base text-foreground"
-            >
-              <Logo iconClassName="text-chart-1" />
-              <span className="font-headline text-lg">Admin</span>
-            </Link>
+        <div className="flex w-full items-center gap-4">
+          <Link
+            href="/admin"
+            className="flex items-center gap-2 text-lg font-semibold md:text-base text-foreground"
+          >
+            <Logo iconClassName="text-chart-1" />
+            <span className="font-headline text-lg">Admin</span>
+          </Link>
+          <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6 flex-1 justify-center">
             <Link
               href="/admin"
               className="text-foreground transition-colors hover:text-foreground"
