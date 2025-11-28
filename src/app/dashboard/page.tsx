@@ -1,5 +1,4 @@
 import {
-  Activity,
   CreditCard,
   DollarSign,
   Droplets,
@@ -12,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { MeterReadingForm } from "@/components/dashboard/meter-reading-form"
 import { billingHistory, usageData } from "@/lib/data"
 
 export default function DashboardPage() {
@@ -63,29 +61,18 @@ export default function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Last Month vs. Prior
-            </CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-destructive">-12.7%</div>
-            <p className="text-xs text-muted-foreground">
-              vs. previous month
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-      <div className="grid gap-4 md:gap-8">
-        <Card>
-            <CardHeader>
-                <CardTitle>Submit Meter Reading</CardTitle>
-                <CardDescription>Enter your latest meter reading to calculate your bill and check for anomalies.</CardDescription>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                Last Month vs. Prior
+                </CardTitle>
+                <Droplets className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <MeterReadingForm />
+                <div className="text-2xl font-bold text-destructive">-12.7%</div>
+                <p className="text-xs text-muted-foreground">
+                vs. previous month
+                </p>
             </CardContent>
         </Card>
       </div>
