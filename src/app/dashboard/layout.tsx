@@ -75,7 +75,7 @@ export default function DashboardLayout({
                   className="flex items-center gap-2 text-lg font-semibold mb-4 text-sidebar-foreground"
                 >
                   <Logo iconClassName="text-chart-1" />
-                  <span className="sr-only">AquaBill</span>
+                  <span className="sr-only">Water Billing System</span>
                 </Link>
                 <Link
                   href="/dashboard"

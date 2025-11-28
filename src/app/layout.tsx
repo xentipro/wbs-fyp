@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'AquaBill',
+  title: 'Water Billing System',
   description: 'A modern water billing system.',
 };
 
