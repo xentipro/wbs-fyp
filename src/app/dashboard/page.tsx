@@ -1,0 +1,106 @@
+import {
+  Activity,
+  CreditCard,
+  DollarSign,
+  Droplets,
+} from "lucide-react"
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { MeterReadingForm } from "@/components/dashboard/meter-reading-form"
+import { UsageOverviewChart } from "@/components/dashboard/usage-overview-chart"
+import { billingHistory, usageData } from "@/lib/data"
+
+export default function DashboardPage() {
+    const totalSpent = billingHistory.filter(b => b.status === 'Paid').reduce((sum, bill) => sum + bill.amount, 0);
+    const averageUsage = usageData.reduce((sum, data) => sum + data.usage, 0) / usageData.length;
+    const currentBill = billingHistory.find(b => b.status === 'Due');
+
+  return (
+    <>
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Spent
+            </CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${totalSpent.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">
+              Based on all-time paid bills
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Avg. Monthly Usage
+            </CardTitle>
+            <Droplets className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{averageUsage.toFixed(1)} m³</div>
+            <p className="text-xs text-muted-foreground">
+              Over the last 7 months
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Current Bill</CardTitle>
+            <CreditCard className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${currentBill?.amount.toFixed(2) ?? '0.00'}</div>
+            <p className="text-xs text-muted-foreground">
+              {currentBill ? `Due on ${currentBill.dueDate}` : 'No outstanding bills'}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Last Month vs. Prior
+            </CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-destructive">-12.7%</div>
+            <p className="text-xs text-muted-foreground">
+              vs. previous month
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader>
+            <CardTitle>Usage Overview</CardTitle>
+            <CardDescription>
+                Your water consumption over the last 7 months.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pl-2">
+            <UsageOverviewChart />
+          </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Submit Meter Reading</CardTitle>
+                <CardDescription>Enter your latest meter reading to calculate your bill and check for anomalies.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <MeterReadingForm />
+            </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+}
