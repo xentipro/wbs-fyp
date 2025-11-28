@@ -12,9 +12,6 @@ export default function LoginPage() {
           <div className="grid gap-2 text-center">
             <Logo className="justify-center" />
             <h1 className="text-3xl font-bold mt-4 font-headline">Login</h1>
-            <p className="text-balance text-muted-foreground">
-              Enter your email below to login to your account
-            </p>
           </div>
           <div className="grid gap-4">
             <div className="grid gap-2">
