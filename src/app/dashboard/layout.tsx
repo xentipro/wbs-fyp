@@ -30,10 +30,6 @@ export default function DashboardLayout({
       label: "Profile",
       icon: User,
     },
-     {
-      href: "/admin",
-      label: "Admin",
-    },
   ];
 
   return (
