@@ -13,13 +13,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { DollarSign, Users, Activity, FileText } from "lucide-react"
-import { users, billingHistory, currentBillingRates } from "@/lib/data"
+import { DollarSign, Users, Activity, FileWarning } from "lucide-react"
+import { users, billingHistory } from "@/lib/data"
 import { Badge } from "@/components/ui/badge"
 
 export default function AdminDashboardPage() {
     const totalRevenue = billingHistory.reduce((sum, bill) => sum + bill.amount, 0);
     const activeUsers = users.filter(u => u.status === 'Active').length;
+    const outstandingBills = billingHistory.filter(b => b.status === 'Due' || b.status === 'Overdue').reduce((sum, bill) => sum + bill.amount, 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,12 +48,12 @@ export default function AdminDashboardPage() {
             </Card>
              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Billing Rate</CardTitle>
-                    <FileText className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Outstanding Bills</CardTitle>
+                    <FileWarning className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">${currentBillingRates.ratePerCubicMeter}/m³</div>
-                    <p className="text-xs text-muted-foreground">+ ${currentBillingRates.serviceCharge.toFixed(2)} service charge</p>
+                    <div className="text-2xl font-bold">${outstandingBills.toFixed(2)}</div>
+                    <p className="text-xs text-muted-foreground">Total amount of unpaid bills</p>
                 </CardContent>
             </Card>
              <Card>

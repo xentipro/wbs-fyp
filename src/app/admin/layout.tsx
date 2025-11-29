@@ -44,8 +44,8 @@ export default function AdminLayout({
       icon: Users,
     },
     {
-      href: "/admin/billing",
-      label: "Billing Rates",
+      href: "/admin/bills",
+      label: "Customer Bills",
       icon: FileText,
     },
     {
@@ -90,10 +90,10 @@ export default function AdminLayout({
               Users
             </Link>
             <Link
-              href="/admin/billing"
+              href="/admin/bills"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
-              Billing
+              Bills
             </Link>
             <Link
               href="/admin/profile"
