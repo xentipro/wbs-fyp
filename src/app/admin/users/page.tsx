@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -28,18 +28,34 @@ export default function AdminUsersPage() {
     const [users, setUsers] = useState<User[]>(initialUsers);
     const { toast } = useToast();
 
+    useEffect(() => {
+        // This is a simple way to refresh the user list if it's updated elsewhere.
+        // In a real app with a database, you'd likely re-fetch.
+        const interval = setInterval(() => {
+            if (initialUsers.length !== users.length) {
+                setUsers([...initialUsers]);
+            }
+        }, 1000);
+        return () => clearInterval(interval);
+    }, [users.length]);
+
     const handleAddUser = (newUser: Omit<User, 'id' | 'status' | 'joinDate'>) => {
         const userToAdd: User = {
             ...newUser,
-            id: (users.length + 1).toString(),
+            id: (initialUsers.length + 1).toString(),
             status: 'Active',
             joinDate: new Date().toISOString().split('T')[0]
         }
-        setUsers(prevUsers => [...prevUsers, userToAdd]);
+        initialUsers.push(userToAdd);
+        setUsers([...initialUsers]);
     }
 
     const handleDeleteUser = (userId: string) => {
-        setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
+        const userIndex = initialUsers.findIndex(user => user.id === userId);
+        if (userIndex > -1) {
+            initialUsers.splice(userIndex, 1);
+        }
+        setUsers([...initialUsers]);
         toast({
             title: "User Deleted",
             description: "The user has been successfully removed.",
