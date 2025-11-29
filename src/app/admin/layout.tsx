@@ -1,4 +1,8 @@
+'use client';
+
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Users,
   LayoutDashboard,
@@ -14,6 +18,19 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    // This is a simple mock check. In a real app, you'd verify a session token.
+    const adminLoggedIn = sessionStorage.getItem('isAdminLoggedIn');
+    if (pathname !== '/admin/login' && adminLoggedIn !== 'true') {
+      router.replace('/admin/login');
+    } else {
+      setIsLoggedIn(true);
+    }
+  }, [pathname, router]);
 
   const menuItems = [
     {
@@ -37,6 +54,15 @@ export default function AdminLayout({
       icon: User,
     },
   ];
+  
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
+  // Prevents flicker of dashboard content before redirect
+  if (!isLoggedIn) {
+    return null;
+  }
 
   return (
      <div className="flex min-h-screen w-full flex-col">

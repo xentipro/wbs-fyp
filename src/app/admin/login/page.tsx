@@ -18,6 +18,7 @@ export default function AdminLoginPage() {
 
   const handleLogin = () => {
     if (email === 'admin@example.com' && password === 'admin123') {
+      sessionStorage.setItem('isAdminLoggedIn', 'true');
       router.push('/admin');
     } else {
       toast({
