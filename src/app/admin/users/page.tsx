@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -14,17 +17,43 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-import { users } from "@/lib/data";
+import { users as initialUsers, User } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { AddUserDialog } from "@/components/admin/add-user-dialog";
 
 export default function AdminUsersPage() {
+    const [users, setUsers] = useState<User[]>(initialUsers);
+    const { toast } = useToast();
+
+    const handleAddUser = (newUser: Omit<User, 'id' | 'status' | 'joinDate'>) => {
+        const userToAdd: User = {
+            ...newUser,
+            id: (users.length + 1).toString(),
+            status: 'Active',
+            joinDate: new Date().toISOString().split('T')[0]
+        }
+        setUsers(prevUsers => [...prevUsers, userToAdd]);
+    }
+
+    const handleDeleteUser = (userId: string) => {
+        setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
+        toast({
+            title: "User Deleted",
+            description: "The user has been successfully removed.",
+        })
+    }
+
     return (
         <Card>
-            <CardHeader>
-                <CardTitle>User Management</CardTitle>
-                <CardDescription>View and manage all user accounts in the system.</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>User Management</CardTitle>
+                    <CardDescription>View and manage all user accounts in the system.</CardDescription>
+                </div>
+                <AddUserDialog onAddUser={handleAddUser} />
             </CardHeader>
             <CardContent>
                <Table>
@@ -59,7 +88,7 @@ export default function AdminUsersPage() {
                                         <DropdownMenuContent align="end">
                                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                         <DropdownMenuItem>Edit</DropdownMenuItem>
-                                        <DropdownMenuItem>Delete</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleDeleteUser(user.id)}>Delete</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>
