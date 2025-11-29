@@ -16,10 +16,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { billingHistory, users, Bill } from '@/lib/data';
-import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
+import { billingHistory, users, Bill, currentBillingRates } from '@/lib/data';
 import { useState } from 'react';
+import { GenerateBillDialog } from '@/components/admin/generate-bill-dialog';
 
 function getBadgeVariant(status: string): 'secondary' | 'destructive' | 'default' {
   switch (status) {
@@ -36,27 +35,31 @@ function getBadgeVariant(status: string): 'secondary' | 'destructive' | 'default
 
 export default function AdminBillsPage() {
   const [bills, setBills] = useState<Bill[]>(billingHistory);
-  const { toast } = useToast();
 
   const billsWithUser = bills.map((bill) => {
     // Note: In a real app, the bill would have a userId to look up the user.
     // Here we'll just assign them cyclically for demonstration.
-    const user = users[parseInt(bill.id) % users.length];
+    const user = users.find(u => u.id === bill.id) || users[parseInt(bill.id) % users.length];
     return { ...bill, userName: user.name, userEmail: user.email };
   });
 
-  const handleGenerateBills = () => {
-    toast({
-      title: 'Generating Bills...',
-      description: 'New bills are being generated for all active users.',
-    });
-    // This is a simulation. In a real app, this would trigger a backend process.
-    setTimeout(() => {
-        toast({
-            title: "Bills Generated",
-            description: "New bills for the current period have been successfully generated.",
-        })
-    }, 2000)
+  const handleGenerateBill = (newBillData: {userId: string, reading: number}) => {
+    const { userId, reading } = newBillData;
+    const user = users.find(u => u.id === userId);
+    if (!user) return;
+
+    const amount = reading * currentBillingRates.ratePerCubicMeter + currentBillingRates.serviceCharge;
+    const newBill: Bill = {
+        id: userId,
+        invoiceNumber: `INV-${new Date().getFullYear()}${Math.floor(Math.random() * 10000)}`,
+        date: new Date().toISOString().split('T')[0],
+        dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        usage: reading,
+        amount: amount,
+        status: 'Due',
+    };
+
+    setBills(prevBills => [newBill, ...prevBills]);
   };
 
   return (
@@ -66,7 +69,7 @@ export default function AdminBillsPage() {
             <CardTitle>All Customer Bills</CardTitle>
             <CardDescription>A list of all bills in the system.</CardDescription>
         </div>
-        <Button onClick={handleGenerateBills}>Generate New Bills</Button>
+        <GenerateBillDialog users={users} onGenerateBill={handleGenerateBill} />
       </CardHeader>
       <CardContent>
         <Table>
@@ -81,8 +84,8 @@ export default function AdminBillsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {billsWithUser.map((bill) => (
-              <TableRow key={bill.id}>
+            {billsWithUser.map((bill, index) => (
+              <TableRow key={`${bill.invoiceNumber}-${index}`}>
                 <TableCell className="font-medium">{bill.invoiceNumber}</TableCell>
                 <TableCell>{bill.userName}</TableCell>
                 <TableCell>{bill.userEmail}</TableCell>
