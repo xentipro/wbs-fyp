@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/common/logo';
 import { useToast } from '@/hooks/use-toast';
+import { users } from '@/lib/data';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -16,14 +17,22 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   const handleLogin = () => {
-    if (email && password) {
+    const userExists = users.some(user => user.email === email);
+
+    if (userExists && password) {
       router.push('/dashboard');
-    } else {
+    } else if (!email || !password) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
         description: 'Please enter both email and password.',
       });
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Login Failed',
+            description: 'This email is not registered. Please sign up or contact an administrator.',
+        });
     }
   };
 
