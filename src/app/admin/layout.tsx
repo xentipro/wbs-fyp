@@ -5,7 +5,7 @@ import {
   FileText
 } from "lucide-react";
 import { Logo } from "@/components/common/logo";
-import { UserNav } from "@/components/common/user-nav";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { NavMenu } from "@/components/common/nav-menu";
 
 export default function AdminLayout({
@@ -29,10 +29,6 @@ export default function AdminLayout({
       href: "/admin/billing",
       label: "Billing Rates",
       icon: FileText,
-    },
-     {
-      href: "/dashboard",
-      label: "User Dashboard",
     },
   ];
 
@@ -69,7 +65,7 @@ export default function AdminLayout({
             </Link>
           </nav>
           <div className="ml-auto">
-            <UserNav />
+            <AdminNav />
           </div>
         </div>
       </header>
