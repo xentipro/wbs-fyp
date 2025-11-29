@@ -2,7 +2,8 @@ import Link from "next/link";
 import {
   Users,
   LayoutDashboard,
-  FileText
+  FileText,
+  User
 } from "lucide-react";
 import { Logo } from "@/components/common/logo";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -29,6 +30,11 @@ export default function AdminLayout({
       href: "/admin/billing",
       label: "Billing Rates",
       icon: FileText,
+    },
+    {
+      href: "/admin/profile",
+      label: "Profile",
+      icon: User,
     },
   ];
 
@@ -62,6 +68,12 @@ export default function AdminLayout({
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
               Billing
+            </Link>
+            <Link
+              href="/admin/profile"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Profile
             </Link>
           </nav>
           <div className="ml-auto">
