@@ -5,9 +5,11 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
+  SheetTitle,
 } from "@/components/ui/sheet";
 import { Logo } from "@/components/common/logo";
 import type { LucideIcon } from "lucide-react";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 type MenuItem = {
     href: string;
@@ -29,6 +31,9 @@ export function NavMenu({ menuItems }: { menuItems: MenuItem[]}) {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col bg-sidebar text-sidebar-foreground">
+              <SheetTitle>
+                  <VisuallyHidden>Navigation Menu</VisuallyHidden>
+              </SheetTitle>
               <nav className="grid gap-2 text-lg font-medium">
                 <Link
                   href="/dashboard"
