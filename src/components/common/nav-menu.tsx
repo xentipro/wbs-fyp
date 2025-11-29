@@ -1,3 +1,5 @@
+'use client';
+
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +12,7 @@ import {
 import { Logo } from "@/components/common/logo";
 import type { LucideIcon } from "lucide-react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { useState } from "react";
 
 type MenuItem = {
     href: string;
@@ -18,8 +21,14 @@ type MenuItem = {
 }
 
 export function NavMenu({ menuItems }: { menuItems: MenuItem[]}) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    const handleLinkClick = () => {
+        setIsOpen(false);
+    }
+
     return (
-        <Sheet>
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
               <Button
                 variant="outline"
@@ -38,6 +47,7 @@ export function NavMenu({ menuItems }: { menuItems: MenuItem[]}) {
                 <Link
                   href="/dashboard"
                   className="flex items-center gap-2 text-lg font-semibold mb-4 text-sidebar-foreground"
+                  onClick={handleLinkClick}
                 >
                   <Logo iconClassName="text-chart-1" />
                   <span className="sr-only">Water Billing System</span>
@@ -47,6 +57,7 @@ export function NavMenu({ menuItems }: { menuItems: MenuItem[]}) {
                         key={item.href}
                         href={item.href}
                         className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-sidebar-foreground hover:bg-sidebar-accent"
+                        onClick={handleLinkClick}
                     >
                         {item.icon && <item.icon className="h-5 w-5" />}
                         {item.label}
