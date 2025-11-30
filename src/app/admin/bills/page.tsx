@@ -93,7 +93,7 @@ export default function AdminBillsPage() {
                   <Badge variant={getBadgeVariant(bill.status)}>{bill.status}</Badge>
                 </TableCell>
                 <TableCell>{bill.date}</TableCell>
-                <TableCell className="text-right">${bill.amount.toFixed(2)}</TableCell>
+                <TableCell className="text-right">PKR {bill.amount.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

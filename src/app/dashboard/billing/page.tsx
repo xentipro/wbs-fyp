@@ -60,7 +60,7 @@ export default function BillingHistoryPage() {
                 </TableCell>
                 <TableCell>{bill.date}</TableCell>
                 <TableCell>{bill.usage} m³</TableCell>
-                <TableCell className="text-right">${bill.amount.toFixed(2)}</TableCell>
+                <TableCell className="text-right">PKR {bill.amount.toFixed(2)}</TableCell>
                 <TableCell className="text-right">
                     {bill.status !== "Paid" && <Button size="sm">Pay Now</Button>}
                 </TableCell>

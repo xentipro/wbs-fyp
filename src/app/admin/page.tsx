@@ -32,7 +32,7 @@ export default function AdminDashboardPage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">${totalRevenue.toFixed(2)}</div>
+                    <div className="text-2xl font-bold">PKR {totalRevenue.toFixed(2)}</div>
                     <p className="text-xs text-muted-foreground">All-time revenue from all users</p>
                 </CardContent>
             </Card>
@@ -52,7 +52,7 @@ export default function AdminDashboardPage() {
                     <FileWarning className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">${outstandingBills.toFixed(2)}</div>
+                    <div className="text-2xl font-bold">PKR {outstandingBills.toFixed(2)}</div>
                     <p className="text-xs text-muted-foreground">Total amount of unpaid bills</p>
                 </CardContent>
             </Card>

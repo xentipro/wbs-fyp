@@ -106,7 +106,7 @@ export function GenerateBillDialog({ users, onGenerateBill }: GenerateBillDialog
             <Input
               id="amount"
               type="text"
-              value={`$${amount.toFixed(2)}`}
+              value={`PKR ${amount.toFixed(2)}`}
               className="col-span-3"
               disabled
               readOnly
