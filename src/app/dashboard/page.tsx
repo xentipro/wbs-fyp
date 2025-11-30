@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/card"
 import { billingHistory, usageData } from "@/lib/data"
 import { UsageOverviewChart } from "@/components/dashboard/usage-overview-chart"
-import { MeterReadingForm } from "@/components/dashboard/meter-reading-form"
 
 export default function DashboardPage() {
     const totalSpent = billingHistory.filter(b => b.status === 'Paid').reduce((sum, bill) => sum + bill.amount, 0);
@@ -79,8 +78,8 @@ export default function DashboardPage() {
             </CardContent>
         </Card>
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+      <div className="grid gap-4 md:gap-8">
+        <Card>
           <CardHeader>
             <CardTitle>Usage Overview</CardTitle>
             <CardDescription>
@@ -89,17 +88,6 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="pb-4">
             <UsageOverviewChart />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Submit Meter Reading</CardTitle>
-            <CardDescription>
-              Enter your latest meter reading to check for anomalies.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <MeterReadingForm />
           </CardContent>
         </Card>
       </div>
