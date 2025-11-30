@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,18 +8,38 @@ import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
-  const [name, setName] = useState('Aqua Bill User');
-  const [email, setEmail] = useState('user@example.com');
-  const [address, setAddress] = useState('123 Water St, Oceantown');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
   const { toast } = useToast();
 
+  useEffect(() => {
+    // Load user data from sessionStorage on component mount
+    const storedUser = sessionStorage.getItem('userProfile');
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setName(user.name);
+      setEmail(user.email);
+      setAddress(user.address);
+    } else {
+      // Fallback to default mock data if nothing is in storage
+      setName('Aqua Bill User');
+      setEmail('user@example.com');
+      setAddress('123 Water St, Oceantown');
+    }
+  }, []);
+
   const handleSaveChanges = () => {
-    // In a real app, you'd save this to a database.
-    // For now, we'll just show a success message.
+    const userProfile = { name, email, address };
+    sessionStorage.setItem('userProfile', JSON.stringify(userProfile));
+    
     toast({
       title: "Profile Updated",
       description: "Your information has been saved successfully.",
     });
+
+    // Manually trigger a window event to notify other components like UserNav
+    window.dispatchEvent(new Event('storage'));
   };
 
   return (
@@ -41,8 +61,7 @@ export default function ProfilePage() {
           <Label htmlFor="address">Address</Label>
           <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} />
         </div>
-      </CardContent>
-      <CardFooter>
+      </CardContent>      <CardFooter>
         <Button onClick={handleSaveChanges}>Save Changes</Button>
       </CardFooter>
     </Card>
