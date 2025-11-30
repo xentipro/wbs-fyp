@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/common/logo";
-import { UserNav } from "@/components/common/user-nav";
 import { NavMenu } from "@/components/common/nav-menu";
+import { Button } from "@/components/ui/button";
 
 export default function DashboardLayout({
   children,
@@ -67,7 +67,9 @@ export default function DashboardLayout({
               </Link>
             </nav>
             <div className="ml-auto">
-              <UserNav />
+              <Button asChild variant="outline">
+                <Link href="/">Log out</Link>
+              </Button>
             </div>
         </div>
       </header>
