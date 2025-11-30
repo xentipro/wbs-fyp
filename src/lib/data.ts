@@ -73,13 +73,14 @@ export type User = {
     address: string;
     status: "Active" | "Inactive";
     joinDate: string;
+    password?: string;
 }
 
 export const users: User[] = [
-    { id: '1', name: 'John Doe', email: 'john@example.com', address: '123 Water St, Oceantown', status: 'Active', joinDate: '2023-01-15' },
-    { id: '2', name: 'Jane Smith', email: 'jane@example.com', address: '456 Flow Ave, River City', status: 'Active', joinDate: '2023-02-20' },
-    { id: '3', name: 'Peter Jones', email: 'peter@example.com', address: '789 Spring Rd, Lakepoint', status: 'Inactive', joinDate: '2023-03-10' },
-    { id: '4', name: 'Mary Johnson', email: 'mary@example.com', address: '101 Brook Ln, Streamville', status: 'Active', joinDate: '2023-04-05' },
+    { id: '1', name: 'John Doe', email: 'john@example.com', address: '123 Water St, Oceantown', status: 'Active', joinDate: '2023-01-15', password: 'password123' },
+    { id: '2', name: 'Jane Smith', email: 'jane@example.com', address: '456 Flow Ave, River City', status: 'Active', joinDate: '2023-02-20', password: 'password123' },
+    { id: '3', name: 'Peter Jones', email: 'peter@example.com', address: '789 Spring Rd, Lakepoint', status: 'Inactive', joinDate: '2023-03-10', password: 'password123' },
+    { id: '4', name: 'Mary Johnson', email: 'mary@example.com', address: '101 Brook Ln, Streamville', status: 'Active', joinDate: '2023-04-05', password: 'password123' },
 ]
 
 export const currentBillingRates = {

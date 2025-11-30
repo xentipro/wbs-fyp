@@ -17,9 +17,9 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   const handleLogin = () => {
-    const userExists = users.some(user => user.email === email);
+    const user = users.find(user => user.email === email);
 
-    if (userExists && password) {
+    if (user && user.password === password) {
       router.push('/dashboard');
     } else if (!email || !password) {
       toast({
@@ -31,7 +31,7 @@ export default function LoginPage() {
         toast({
             variant: 'destructive',
             title: 'Login Failed',
-            description: 'This email is not registered. Please sign up or contact an administrator.',
+            description: 'Invalid email or password.',
         });
     }
   };
