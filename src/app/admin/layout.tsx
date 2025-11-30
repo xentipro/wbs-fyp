@@ -12,6 +12,7 @@ import {
 import { Logo } from "@/components/common/logo";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { NavMenu } from "@/components/common/nav-menu";
+import { cn } from "@/lib/utils";
 
 export default function AdminLayout({
   children,
@@ -77,30 +78,20 @@ export default function AdminLayout({
             <span className="font-headline text-lg">Admin</span>
           </Link>
           <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6 flex-1 justify-center">
-            <Link
-              href="/admin"
-              className="text-foreground transition-colors hover:text-foreground"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/admin/users"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Users
-            </Link>
-            <Link
-              href="/admin/bills"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Bills
-            </Link>
-            <Link
-              href="/admin/profile"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Profile
-            </Link>
+            {menuItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "transition-colors hover:text-foreground",
+                  pathname === item.href
+                    ? "text-foreground"
+                    : "text-muted-foreground"
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
           <div className="ml-auto">
             <AdminNav />
