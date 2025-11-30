@@ -30,14 +30,19 @@ export default function AdminUsersPage() {
 
     useEffect(() => {
         // This is a simple way to refresh the user list if it's updated elsewhere.
-        // In a real app with a database, you'd likely re-fetch.
+        // In a real app with a database, you'd likely re-fetch or use websockets.
         const interval = setInterval(() => {
-            if (initialUsers.length !== users.length) {
+            // A simple check to see if the array reference or length has changed.
+            if (initialUsers !== users || initialUsers.length !== users.length) {
                 setUsers([...initialUsers]);
             }
-        }, 1000);
+            // A more robust check could be to stringify and compare, but that's expensive.
+            // For this mock, we'll just check for updates periodically.
+            setUsers([...initialUsers]);
+
+        }, 1000); // Poll every second
         return () => clearInterval(interval);
-    }, [users.length]);
+    }, [users]);
 
     const handleAddUser = (newUser: Omit<User, 'id' | 'status' | 'joinDate'>) => {
         const userToAdd: User = {

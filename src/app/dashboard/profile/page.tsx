@@ -6,40 +6,51 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
+import { users } from '@/lib/data';
 
 export default function ProfilePage() {
+  const loggedInUserId = '1'; // Mock logged-in user ID
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
-    // Load user data from sessionStorage on component mount
-    const storedUser = sessionStorage.getItem('userProfile');
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      setName(user.name);
-      setEmail(user.email);
-      setAddress(user.address);
-    } else {
-      // Fallback to default mock data if nothing is in storage
-      setName('Aqua Bill User');
-      setEmail('user@example.com');
-      setAddress('123 Water St, Oceantown');
+    // Load user data from the central 'users' array
+    const currentUser = users.find(u => u.id === loggedInUserId);
+    if (currentUser) {
+      setName(currentUser.name);
+      setEmail(currentUser.email);
+      setAddress(currentUser.address);
     }
-  }, []);
+  }, [loggedInUserId]);
 
   const handleSaveChanges = () => {
-    const userProfile = { name, email, address };
-    sessionStorage.setItem('userProfile', JSON.stringify(userProfile));
-    
-    toast({
-      title: "Profile Updated",
-      description: "Your information has been saved successfully.",
-    });
+    // Find the user in the central 'users' array and update their data
+    const userIndex = users.findIndex(u => u.id === loggedInUserId);
+    if (userIndex !== -1) {
+      users[userIndex] = {
+        ...users[userIndex],
+        name,
+        email,
+        address,
+      };
+      
+      toast({
+        title: "Profile Updated",
+        description: "Your information has been saved successfully.",
+      });
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not find user to update.",
+        });
+    }
 
-    // Manually trigger a window event to notify other components like UserNav
-    window.dispatchEvent(new Event('storage'));
+    // Note: In a real app, this would be an API call.
+    // The change to the `users` array will be reflected in the admin panel
+    // because it reads from the same in-memory data source.
   };
 
   return (
