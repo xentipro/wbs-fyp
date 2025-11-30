@@ -25,11 +25,12 @@ export function AddUserDialog({ onAddUser }: AddUserDialogProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
+  const [password, setPassword] = useState('');
   const { toast } = useToast();
 
   const handleSubmit = () => {
-    if (name && email && address) {
-      onAddUser({ name, email, address });
+    if (name && email && address && password) {
+      onAddUser({ name, email, address, password });
       toast({
         title: 'User Added',
         description: `${name} has been added to the system.`,
@@ -38,6 +39,7 @@ export function AddUserDialog({ onAddUser }: AddUserDialogProps) {
       setName('');
       setEmail('');
       setAddress('');
+      setPassword('');
     } else {
       toast({
         variant: 'destructive',
@@ -95,6 +97,19 @@ export function AddUserDialog({ onAddUser }: AddUserDialogProps) {
               onChange={(e) => setAddress(e.target.value)}
               className="col-span-3"
               placeholder="e.g. 123 Main St"
+            />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="password" className="text-right">
+              Password
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="col-span-3"
+              placeholder="Set a temporary password"
             />
           </div>
         </div>
