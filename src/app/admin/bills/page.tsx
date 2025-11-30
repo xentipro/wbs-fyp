@@ -34,14 +34,13 @@ function getBadgeVariant(status: string): 'secondary' | 'destructive' | 'default
 }
 
 export default function AdminBillsPage() {
+  // Use state to trigger re-renders, but the source of truth is billingHistory
   const [bills, setBills] = useState<Bill[]>(billingHistory);
 
   const billsWithUser = bills.map((bill) => {
-    // Note: In a real app, the bill would have a userId to look up the user.
-    // Here we'll just assign them cyclically for demonstration.
-    const user = users.find(u => u.id === bill.id) || users[parseInt(bill.id) % users.length];
-    return { ...bill, userName: user.name, userEmail: user.email };
-  });
+    const user = users.find(u => u.id === bill.userId);
+    return { ...bill, userName: user?.name ?? 'N/A', userEmail: user?.email ?? 'N/A' };
+  }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const handleGenerateBill = (newBillData: {userId: string, reading: number}) => {
     const { userId, reading } = newBillData;
@@ -50,7 +49,8 @@ export default function AdminBillsPage() {
 
     const amount = reading * currentBillingRates.ratePerCubicMeter + currentBillingRates.serviceCharge;
     const newBill: Bill = {
-        id: userId,
+        id: (billingHistory.length + 1).toString(),
+        userId: userId,
         invoiceNumber: `INV-${new Date().getFullYear()}${Math.floor(Math.random() * 10000)}`,
         date: new Date().toISOString().split('T')[0],
         dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -59,7 +59,9 @@ export default function AdminBillsPage() {
         status: 'Due',
     };
 
-    setBills(prevBills => [newBill, ...prevBills]);
+    // Mutate the "global" data source and update state to re-render
+    billingHistory.unshift(newBill);
+    setBills([...billingHistory]);
   };
 
   return (

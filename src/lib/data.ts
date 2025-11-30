@@ -1,5 +1,6 @@
 export type Bill = {
   id: string;
+  userId: string;
   invoiceNumber: string;
   date: string;
   dueDate: string;
@@ -11,6 +12,7 @@ export type Bill = {
 export const billingHistory: Bill[] = [
   {
     id: "1",
+    userId: "1",
     invoiceNumber: "INV-2024001",
     date: "2024-07-01",
     dueDate: "2024-07-15",
@@ -20,6 +22,7 @@ export const billingHistory: Bill[] = [
   },
   {
     id: "2",
+    userId: "2",
     invoiceNumber: "INV-2024002",
     date: "2024-06-01",
     dueDate: "2024-06-15",
@@ -29,6 +32,7 @@ export const billingHistory: Bill[] = [
   },
   {
     id: "3",
+    userId: "1",
     invoiceNumber: "INV-2024003",
     date: "2024-05-01",
     dueDate: "2024-05-15",
@@ -38,6 +42,7 @@ export const billingHistory: Bill[] = [
   },
   {
     id: "4",
+    userId: "4",
     invoiceNumber: "INV-2024004",
     date: "2024-04-01",
     dueDate: "2024-04-15",
@@ -47,6 +52,7 @@ export const billingHistory: Bill[] = [
   },
     {
     id: "5",
+    userId: "1",
     invoiceNumber: "INV-2024005",
     date: "2024-03-01",
     dueDate: "2024-03-15",

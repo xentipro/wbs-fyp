@@ -31,6 +31,14 @@ function getBadgeVariant(status: string): "secondary" | "destructive" | "default
 }
 
 export default function BillingHistoryPage() {
+  // In a real app, you'd get this from the user's session.
+  // For now, we'll hardcode it to '1' for demonstration.
+  const loggedInUserId = '1';
+
+  const userBills = billingHistory
+    .filter(bill => bill.userId === loggedInUserId)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
   return (
     <Card>
       <CardHeader>
@@ -50,7 +58,7 @@ export default function BillingHistoryPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {billingHistory.map((bill) => (
+            {userBills.map((bill) => (
               <TableRow key={bill.id}>
                 <TableCell className="font-medium">{bill.invoiceNumber}</TableCell>
                 <TableCell>

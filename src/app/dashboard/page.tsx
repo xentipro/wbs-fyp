@@ -16,9 +16,13 @@ import { billingHistory, usageData } from "@/lib/data"
 import { UsageOverviewChart } from "@/components/dashboard/usage-overview-chart"
 
 export default function DashboardPage() {
-    const totalSpent = billingHistory.filter(b => b.status === 'Paid').reduce((sum, bill) => sum + bill.amount, 0);
+    const loggedInUserId = '1';
+
+    const userBills = billingHistory.filter(b => b.userId === loggedInUserId);
+
+    const totalSpent = userBills.filter(b => b.status === 'Paid').reduce((sum, bill) => sum + bill.amount, 0);
     const averageUsage = usageData.reduce((sum, data) => sum + data.usage, 0) / usageData.length;
-    const currentBill = billingHistory.find(b => b.status === 'Due');
+    const currentBill = userBills.find(b => b.status === 'Due');
 
   return (
     <>
