@@ -1,6 +1,7 @@
 'use client';
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   History,
   User,
@@ -10,12 +11,14 @@ import {
 import { Logo } from "@/components/common/logo";
 import { NavMenu } from "@/components/common/nav-menu";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const menuItems = [
     {
       href: "/dashboard",
@@ -47,24 +50,20 @@ export default function DashboardLayout({
                 <span className="font-headline text-lg">Dashboard</span>
             </Link>
              <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6 flex-1 justify-center">
-              <Link
-                href="/dashboard"
-                className="text-foreground transition-colors hover:text-foreground"
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/dashboard/billing"
-                className="text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Billing
-              </Link>
-              <Link
-                href="/dashboard/profile"
-                className="text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Profile
-              </Link>
+              {menuItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "transition-colors hover:text-foreground",
+                    pathname === item.href
+                      ? "text-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
             </nav>
             <div className="ml-auto">
               <Button asChild variant="outline">
