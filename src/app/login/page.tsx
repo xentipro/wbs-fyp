@@ -9,12 +9,16 @@ import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/common/logo';
 import { useToast } from '@/hooks/use-toast';
 import { users } from '@/lib/data';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const router = useRouter();
   const { toast } = useToast();
+  const loginBg = PlaceHolderImages.find(p => p.id === 'login-bg');
+
 
   const handleLogin = () => {
     const user = users.find(user => user.email === email);
@@ -37,7 +41,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-full lg:grid lg:min-h-screen">
+    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
       <div className="flex items-center justify-center py-12">
         <div className="mx-auto grid w-[350px] gap-6">
           <div className="grid gap-2 text-center">
@@ -90,6 +94,18 @@ export default function LoginPage() {
                 </Link>
             </div>
         </div>
+      </div>
+      <div className="hidden bg-muted lg:block">
+        {loginBg && (
+            <Image
+                src={loginBg.imageUrl}
+                alt={loginBg.description}
+                width="1920"
+                height="1080"
+                className="h-full w-full object-cover"
+                data-ai-hint={loginBg.imageHint}
+            />
+        )}
       </div>
     </div>
   );
