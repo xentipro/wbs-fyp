@@ -7,7 +7,8 @@ import {
   Users,
   LayoutDashboard,
   FileText,
-  User
+  User,
+  Gauge
 } from "lucide-react";
 import { Logo } from "@/components/common/logo";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -48,6 +49,11 @@ export default function AdminLayout({
       href: "/admin/bills",
       label: "Customer Bills",
       icon: FileText,
+    },
+    {
+      href: "/admin/iot",
+      label: "IoT Readings",
+      icon: Gauge,
     },
     {
       href: "/admin/profile",

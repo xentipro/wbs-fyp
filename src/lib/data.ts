@@ -96,16 +96,17 @@ export const currentBillingRates = {
 
 export type IotReading = {
   id: string;
+  userId: string;
   timestamp: string;
   reading: number; // in cubic meters
   deviceId: string;
 };
 
 export const iotReadings: IotReading[] = [
-  { id: '1', deviceId: 'device-001', timestamp: '2024-07-20T10:00:00Z', reading: 151.9 },
-  { id: '2', deviceId: 'device-001', timestamp: '2024-07-20T11:00:00Z', reading: 152.6 },
-  { id: '3', deviceId: 'device-001', timestamp: '2024-07-20T12:00:00Z', reading: 153.1 },
-  { id: '4', deviceId: 'device-001', timestamp: '2024-07-20T13:00:00Z', reading: 153.8 },
-  { id: '5', deviceId: 'device-001', timestamp: '2024-07-20T14:00:00Z', reading: 154.5 },
-  { id: '6', deviceId: 'device-001', timestamp: '2024-07-20T15:00:00Z', reading: 155.2 },
+  { id: '1', userId: '1', deviceId: 'device-001', timestamp: '2024-07-20T10:00:00Z', reading: 151.9 },
+  { id: '2', userId: '1', deviceId: 'device-001', timestamp: '2024-07-20T11:00:00Z', reading: 152.6 },
+  { id: '3', userId: '2', deviceId: 'device-002', timestamp: '2024-07-20T12:00:00Z', reading: 153.1 },
+  { id: '4', userId: '1', deviceId: 'device-001', timestamp: '2024-07-20T13:00:00Z', reading: 153.8 },
+  { id: '5', userId: '3', deviceId: 'device-003', timestamp: '2024-07-20T14:00:00Z', reading: 154.5 },
+  { id: '6', userId: '1', deviceId: 'device-001', timestamp: '2024-07-20T15:00:00Z', reading: 155.2 },
 ];

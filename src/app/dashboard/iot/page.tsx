@@ -19,9 +19,11 @@ import { iotReadings } from '@/lib/data';
 import { format } from 'date-fns';
 
 export default function IotReadingsPage() {
-  const sortedReadings = [...iotReadings].sort(
-    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-  );
+  const loggedInUserId = '1';
+
+  const userReadings = iotReadings
+    .filter(reading => reading.userId === loggedInUserId)
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
   return (
     <Card>
@@ -41,7 +43,7 @@ export default function IotReadingsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedReadings.map((reading) => (
+            {userReadings.map((reading) => (
               <TableRow key={reading.id}>
                 <TableCell>
                   {format(new Date(reading.timestamp), "yyyy-MM-dd HH:mm:ss")}
