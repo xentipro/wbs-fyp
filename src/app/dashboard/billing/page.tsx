@@ -16,9 +16,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { billingHistory } from "@/lib/data"
+import { billingHistory, Bill } from "@/lib/data"
 import { useEffect, useState } from "react";
+import { PaymentDialog } from "@/components/dashboard/payment-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 function getBadgeVariant(status: string): "secondary" | "destructive" | "default" {
     switch (status) {
@@ -35,14 +36,37 @@ function getBadgeVariant(status: string): "secondary" | "destructive" | "default
 
 export default function BillingHistoryPage() {
   const [loggedInUserId, setLoggedInUserId] = useState<string|null>(null);
+  const [bills, setBills] = useState<Bill[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
-    setLoggedInUserId(sessionStorage.getItem('loggedInUserId'));
-  }, [])
+    const userId = sessionStorage.getItem('loggedInUserId');
+    setLoggedInUserId(userId);
+    // Filter bills for the logged-in user when the component mounts
+    const userBills = billingHistory
+      .filter(bill => bill.userId === userId)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    setBills(userBills);
+  }, []);
 
-  const userBills = billingHistory
-    .filter(bill => bill.userId === loggedInUserId)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const handlePayment = (billId: string) => {
+    // Update the status in the main data source
+    const billIndex = billingHistory.findIndex(b => b.id === billId);
+    if (billIndex !== -1) {
+      billingHistory[billIndex].status = 'Paid';
+    }
+    
+    // Update the local state to trigger a re-render
+    const updatedBills = bills.map(bill => 
+      bill.id === billId ? { ...bill, status: 'Paid' } : bill
+    );
+    setBills(updatedBills);
+
+    toast({
+      title: "Payment Successful",
+      description: "Your bill has been marked as paid.",
+    });
+  };
 
   return (
     <Card>
@@ -63,7 +87,7 @@ export default function BillingHistoryPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {userBills.map((bill) => (
+            {bills.map((bill) => (
               <TableRow key={bill.id}>
                 <TableCell className="font-medium">{bill.invoiceNumber}</TableCell>
                 <TableCell>
@@ -75,7 +99,9 @@ export default function BillingHistoryPage() {
                 <TableCell>{bill.usage} m³</TableCell>
                 <TableCell className="text-right">PKR {bill.amount.toFixed(2)}</TableCell>
                 <TableCell className="text-right">
-                    {bill.status !== "Paid" && <Button size="sm">Pay Now</Button>}
+                    {bill.status !== "Paid" && (
+                      <PaymentDialog bill={bill} onConfirmPayment={handlePayment} />
+                    )}
                 </TableCell>
               </TableRow>
             ))}
