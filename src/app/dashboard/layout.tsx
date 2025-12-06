@@ -6,7 +6,6 @@ import {
   History,
   User,
   LayoutDashboard,
-  Gauge
 } from "lucide-react";
 
 import { Logo } from "@/components/common/logo";
@@ -35,11 +34,6 @@ export default function DashboardLayout({
       href: "/dashboard",
       label: "Dashboard",
       icon: LayoutDashboard,
-    },
-    {
-      href: "/dashboard/iot",
-      label: "IoT Readings",
-      icon: Gauge,
     },
     {
       href: "/dashboard/billing",
