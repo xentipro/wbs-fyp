@@ -1,370 +1,60 @@
 {
   "entities": {
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
+      "description": "Represents a user of the application.",
       "type": "object",
-      "description": "Represents a user of the AquaBill system.",
       "properties": {
-        "id": {
+        "name": {
           "type": "string",
-          "description": "Unique identifier for the user."
-        },
-        "username": {
-          "type": "string",
-          "description": "The username of the user."
+          "description": "The user's full name."
         },
         "email": {
           "type": "string",
-          "description": "The email address of the user.",
-          "format": "email"
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the user."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the user."
+          "format": "email",
+          "description": "The user's email address."
         },
         "address": {
           "type": "string",
-          "description": "The address of the user."
+          "description": "The user's physical address."
         },
-        "isAdmin": {
-          "type": "boolean",
-          "description": "Indicates if the user is an admin."
+        "status": {
+          "type": "string",
+          "enum": [
+            "Active",
+            "Inactive"
+          ],
+          "description": "The user's account status."
+        },
+        "joinDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the user joined."
+        },
+        "password": {
+            "type": "string",
+            "description": "The user's password (for mock purposes)."
         }
       },
       "required": [
-        "id",
-        "username",
+        "name",
         "email",
-        "firstName",
-        "lastName",
-        "address",
-        "isAdmin"
-      ]
-    },
-    "MeterReading": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "MeterReading",
-      "type": "object",
-      "description": "Represents a water meter reading submitted by a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the meter reading."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N MeterReading)"
-        },
-        "readingDate": {
-          "type": "string",
-          "description": "The date when the meter reading was taken.",
-          "format": "date-time"
-        },
-        "readingValue": {
-          "type": "number",
-          "description": "The meter reading value."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "readingDate",
-        "readingValue"
-      ]
-    },
-    "BillingRate": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BillingRate",
-      "type": "object",
-      "description": "Represents the water billing rates.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the billing rate."
-        },
-        "rateName": {
-          "type": "string",
-          "description": "The name of the billing rate."
-        },
-        "ratePerUnit": {
-          "type": "number",
-          "description": "The rate per unit of water consumed."
-        },
-        "startDate": {
-          "type": "string",
-          "description": "The start date for this billing rate.",
-          "format": "date-time"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "The end date for this billing rate.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "rateName",
-        "ratePerUnit",
-        "startDate"
-      ]
-    },
-    "Bill": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Bill",
-      "type": "object",
-      "description": "Represents a water bill generated for a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the bill."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Bill)"
-        },
-        "billingPeriodStart": {
-          "type": "string",
-          "description": "The start date of the billing period.",
-          "format": "date-time"
-        },
-        "billingPeriodEnd": {
-          "type": "string",
-          "description": "The end date of the billing period.",
-          "format": "date-time"
-        },
-        "totalAmount": {
-          "type": "number",
-          "description": "The total amount due for the bill."
-        },
-        "dueDate": {
-          "type": "string",
-          "description": "The date the bill is due.",
-          "format": "date-time"
-        },
-        "isPaid": {
-          "type": "boolean",
-          "description": "Indicates if the bill has been paid."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "billingPeriodStart",
-        "billingPeriodEnd",
-        "totalAmount",
-        "dueDate",
-        "isPaid"
-      ]
-    },
-    "Payment": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Payment",
-      "type": "object",
-      "description": "Represents a payment made by a user for a bill.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the payment."
-        },
-        "billId": {
-          "type": "string",
-          "description": "Reference to Bill. (Relationship: Bill 1:N Payment)"
-        },
-        "paymentDate": {
-          "type": "string",
-          "description": "The date the payment was made.",
-          "format": "date-time"
-        },
-        "paymentAmount": {
-          "type": "number",
-          "description": "The amount paid."
-        },
-        "paymentMethod": {
-          "type": "string",
-          "description": "The method of payment (e.g., credit card, PayPal)."
-        }
-      },
-      "required": [
-        "id",
-        "billId",
-        "paymentDate",
-        "paymentAmount",
-        "paymentMethod"
-      ]
-    },
-    "Anomaly": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Anomaly",
-      "type": "object",
-      "description": "Represents an anomaly detected in water consumption patterns.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the anomaly."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N Anomaly)"
-        },
-        "meterReadingId": {
-          "type": "string",
-          "description": "Reference to MeterReading. (Relationship: MeterReading 1:N Anomaly)"
-        },
-        "detectionDate": {
-          "type": "string",
-          "description": "The date the anomaly was detected.",
-          "format": "date-time"
-        },
-        "expectedValue": {
-          "type": "number",
-          "description": "The expected meter reading value."
-        },
-        "actualValue": {
-          "type": "number",
-          "description": "The actual meter reading value that triggered the anomaly."
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of the anomaly."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "meterReadingId",
-        "detectionDate",
-        "expectedValue",
-        "actualValue",
-        "description"
+        "status",
+        "joinDate"
       ]
     }
   },
   "auth": {
     "providers": [
-      "password",
       "anonymous"
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profile information. Accessible to the user themselves. User Id parameter is available in nested collections for Authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
-        }
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
       },
-      {
-        "path": "/users/{userId}/meterReadings/{meterReadingId}",
-        "definition": {
-          "entityName": "MeterReading",
-          "schema": {
-            "$ref": "#/backend/entities/MeterReading"
-          },
-          "description": "Stores meter readings for a specific user. Accessible only to the user. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "meterReadingId",
-              "description": "The unique identifier of the meter reading."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/billingRates/{billingRateId}",
-        "definition": {
-          "entityName": "BillingRate",
-          "schema": {
-            "$ref": "#/backend/entities/BillingRate"
-          },
-          "description": "Stores billing rates. Accessible to admins.",
-          "params": [
-            {
-              "name": "billingRateId",
-              "description": "The unique identifier of the billing rate."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/bills/{billId}",
-        "definition": {
-          "entityName": "Bill",
-          "schema": {
-            "$ref": "#/backend/entities/Bill"
-          },
-          "description": "Stores bills for a specific user. Accessible only to the user. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "billId",
-              "description": "The unique identifier of the bill."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/bills/{billId}/payments/{paymentId}",
-        "definition": {
-          "entityName": "Payment",
-          "schema": {
-            "$ref": "#/backend/entities/Payment"
-          },
-          "description": "Stores payments for a specific bill. Accessible only to the user or admin. Includes denormalized 'userId' from the parent 'bill' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "billId",
-              "description": "The unique identifier of the bill."
-            },
-            {
-              "name": "paymentId",
-              "description": "The unique identifier of the payment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/anomalies/{anomalyId}",
-        "definition": {
-          "entityName": "Anomaly",
-          "schema": {
-            "$ref": "#/backend/entities/Anomaly"
-          },
-          "description": "Stores anomalies detected in water consumption patterns. Admin accessible.",
-          "params": [
-            {
-              "name": "anomalyId",
-              "description": "The unique identifier of the anomaly."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, following the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. User-owned data is stored in hierarchical paths under the `/users/{userId}` collection, providing clear ownership. Collaborative data uses membership maps for authorization. The structure avoids hierarchical authorization dependencies by denormalizing authorization data where necessary.\n\nAuthorization Independence:\nTo avoid using `get()` calls in security rules, we denormalize the user ID into child collections. Specifically, the `MeterReading`, `Bill`, and `Anomaly` documents are stored under the `/users/{userId}` path, and each of these documents inherently contains the `userId` field. This eliminates the need to fetch the parent user document to verify ownership.\n\nQAPs (Rules Are Not Filters):\nThe structure facilitates secure `list` operations. For instance, listing meter readings for a specific user is done by querying the `/users/{userId}/meterReadings` collection. Security rules can efficiently verify that the requesting user matches the `userId` in the path, without needing to filter based on document content.\n\nHomogeneous Security Posture:\nEach collection is designed to contain documents with the same security requirements. For example, all meter readings under `/users/{userId}/meterReadings` are owned by the user identified by `{userId}`. This simplifies the security rules.\n\nAccess Modeling:\nPath-based ownership is used for private data and user-owned data (e.g., meter readings, bills). The membership map isn't required in this case because the data is strictly user-owned.\n\nExplicit State Modeling:\nThe `Bill` entity includes an `isPaid` boolean field to explicitly model the payment status, rather than inferring it from other timestamps or payment data.\n\nGlobal roles are not required as only admins require special privileges and will have access to everything"
+      "description": "Stores user profile information."
+    }
   }
 }
