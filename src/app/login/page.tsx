@@ -9,18 +9,15 @@ import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/common/logo';
 import { useToast } from '@/hooks/use-toast';
 import { users } from '@/lib/data';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { PublicHeader } from '@/components/common/public-header';
 import { PublicFooter } from '@/components/common/public-footer';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const router = useRouter();
   const { toast } = useToast();
-  const loginBg = PlaceHolderImages.find(p => p.id === 'login-bg');
-
 
   const handleLogin = () => {
     const user = users.find(user => user.email === email);
@@ -45,13 +42,14 @@ export default function LoginPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <PublicHeader />
-      <main className="flex-grow w-full lg:grid lg:grid-cols-2">
-        <div className="flex items-center justify-center py-12">
-          <div className="mx-auto grid w-[350px] gap-6">
-            <div className="grid gap-2 text-center">
-              <Logo className="justify-center" />
-              <h1 className="text-3xl font-bold mt-4 font-headline">Customer Login</h1>
-            </div>
+      <main className="flex-grow flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-sm">
+          <CardHeader className="text-center">
+            <Logo className="justify-center mb-4" />
+            <CardTitle className="text-2xl font-bold font-headline">Customer Login</CardTitle>
+            <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
+          </CardHeader>
+          <CardContent>
             <div className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
@@ -92,20 +90,8 @@ export default function LoginPage() {
                 Sign up
               </Link>
             </div>
-          </div>
-        </div>
-        <div className="hidden bg-muted lg:block">
-          {loginBg && (
-              <Image
-                  src={loginBg.imageUrl}
-                  alt={loginBg.description}
-                  width="1920"
-                  height="1080"
-                  className="h-full w-full object-cover"
-                  data-ai-hint={loginBg.imageHint}
-              />
-          )}
-        </div>
+          </CardContent>
+        </Card>
       </main>
       <PublicFooter />
     </div>
