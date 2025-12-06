@@ -73,7 +73,7 @@ export const usageData = [
 ];
 
 export type User = {
-    id: string;
+    id?: string;
     name: string;
     email: string;
     address: string;

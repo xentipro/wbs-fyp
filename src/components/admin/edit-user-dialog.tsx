@@ -42,10 +42,6 @@ export function EditUserDialog({ user, onEditUser, children }: EditUserDialogPro
   const handleSubmit = () => {
     if (name && email && address && password) {
       onEditUser({ ...user, name, email, address, password });
-      toast({
-        title: 'User Updated',
-        description: `${name}'s details have been updated.`,
-      });
       setOpen(false);
     } else {
       toast({

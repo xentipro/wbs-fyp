@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -17,63 +16,76 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-import { users as initialUsers, User } from "@/lib/data";
+import { User } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
 import { EditUserDialog } from "@/components/admin/edit-user-dialog";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { collection, addDoc, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 export default function AdminUsersPage() {
-    const [users, setUsers] = useState<User[]>(initialUsers);
+    const firestore = useFirestore();
+    const { data: users, loading } = useCollection<User>(firestore ? collection(firestore, 'users') : null);
     const { toast } = useToast();
 
-    useEffect(() => {
-        // This is a simple way to refresh the user list if it's updated elsewhere.
-        // In a real app with a database, you'd likely re-fetch or use websockets.
-        const interval = setInterval(() => {
-            // A simple check to see if the array reference or length has changed.
-            if (initialUsers !== users || initialUsers.length !== users.length) {
-                setUsers([...initialUsers]);
-            }
-            // A more robust check could be to stringify and compare, but that's expensive.
-            // For this mock, we'll just check for updates periodically.
-            setUsers([...initialUsers]);
-
-        }, 1000); // Poll every second
-        return () => clearInterval(interval);
-    }, [users]);
-
-    const handleAddUser = (newUser: Omit<User, 'id' | 'status' | 'joinDate'>) => {
-        const userToAdd: User = {
-            ...newUser,
-            id: (initialUsers.length + 1).toString(),
-            status: 'Active',
-            joinDate: new Date().toISOString().split('T')[0]
+    const handleAddUser = async (newUser: Omit<User, 'id' | 'status' | 'joinDate'>) => {
+        if (!firestore) return;
+        try {
+            await addDoc(collection(firestore, 'users'), {
+                ...newUser,
+                status: 'Active',
+                joinDate: new Date().toISOString().split('T')[0]
+            });
+            toast({
+                title: 'User Added',
+                description: `${newUser.name} has been added to the system.`,
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Failed to add user.',
+            });
         }
-        initialUsers.push(userToAdd);
-        setUsers([...initialUsers]);
     }
 
-    const handleEditUser = (updatedUser: User) => {
-        const userIndex = initialUsers.findIndex(user => user.id === updatedUser.id);
-        if (userIndex > -1) {
-            initialUsers[userIndex] = updatedUser;
+    const handleEditUser = async (updatedUser: User) => {
+        if (!firestore || !updatedUser.id) return;
+        try {
+            const userRef = doc(firestore, 'users', updatedUser.id);
+            await updateDoc(userRef, { ...updatedUser });
+             toast({
+                title: 'User Updated',
+                description: `${updatedUser.name}'s details have been updated.`,
+            });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Failed to update user.',
+            });
         }
-        setUsers([...initialUsers]);
     }
 
-    const handleDeleteUser = (userId: string) => {
-        const userIndex = initialUsers.findIndex(user => user.id === userId);
-        if (userIndex > -1) {
-            initialUsers.splice(userIndex, 1);
+    const handleDeleteUser = async (userId: string) => {
+        if (!firestore) return;
+        try {
+            await deleteDoc(doc(firestore, 'users', userId));
+            toast({
+                title: "User Deleted",
+                description: "The user has been successfully removed.",
+            })
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Failed to delete user.',
+            });
         }
-        setUsers([...initialUsers]);
-        toast({
-            title: "User Deleted",
-            description: "The user has been successfully removed.",
-        })
     }
 
     return (
@@ -100,7 +112,12 @@ export default function AdminUsersPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {users.map(user => (
+                        {loading && (
+                            <TableRow>
+                                <TableCell colSpan={6} className="text-center">Loading...</TableCell>
+                            </TableRow>
+                        )}
+                        {!loading && users?.map(user => (
                             <TableRow key={user.id}>
                                 <TableCell className="font-medium">{user.name}</TableCell>
                                 <TableCell>{user.email}</TableCell>
@@ -120,7 +137,7 @@ export default function AdminUsersPage() {
                                         <EditUserDialog user={user} onEditUser={handleEditUser}>
                                             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Edit</DropdownMenuItem>
                                         </EditUserDialog>
-                                        <DropdownMenuItem onClick={() => handleDeleteUser(user.id)}>Delete</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => handleDeleteUser(user.id!)}>Delete</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>

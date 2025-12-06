@@ -1,0 +1,166 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model combined with role-based access for administrative functions. 
+ * A user's private data is completely isolated within their own data tree, accessible only by them. A global 'admin' role, 
+ * determined by an `isAdmin` flag on the user's own profile, is used to grant privileged access to specific system-level collections.
+ *
+ * Data Structure: The data is organized into two main categories. First, user-specific data (like meter readings, bills, and payments) 
+ * is hierarchically nested under the `/users/{userId}` path. This creates a clear and secure boundary for each user's information. 
+ * Second, global data (like billing rates and system-wide anomalies) is stored in top-level collections.
+ *
+ * Key Security Decisions:
+ * - User data is private by default. Access to any path under `/users/{userId}` requires the authenticated user's ID to match the `{userId}` in the path.
+ * - User listing is explicitly disallowed to protect user privacy.
+ * - System-level collections like `/billingRates` are configured to be publicly readable by any signed-in user but writable only by administrators.
+ * - Sensitive system collections like `/anomalies` are restricted to administrators for both reading and writing.
+ * - The `isAdmin` status is determined by reading a flag on the requesting user's own `/users/{request.auth.uid}` document. This is a single, efficient `get` call per request requiring admin privileges.
+ *
+ * Denormalization for Authorization: To ensure fast and simple authorization checks, the `userId` is denormalized onto all documents 
+ * within a user's subcollections (e.g., MeterReadings, Bills). Rules enforce that this denormalized `userId` must match the `userId` in the document path, 
+ * guaranteeing relational integrity without needing costly cross-document reads.
+ *
+ * Structural Segregation: The design uses separate top-level collections for different security models. User-private data is in `/users/{userId}/...`, 
+ * public-read data is in `/billingRates`, and admin-only data is in `/anomalies`. This clear separation simplifies rule logic and improves query performance.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions to abstract and reuse logic
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the requesting user has administrative privileges.
+     * This requires one document read per check against the user's own profile.
+     */
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Validates that the user is creating their own user document and that the
+     * document's internal `id` field correctly matches their auth UID.
+     */
+    function isCreatingOwnUserDoc(userId) {
+      return isOwner(userId) && request.resource.data.id == userId;
+    }
+
+    /**
+     * Validates that a user is updating their own document and that the
+     * immutable `id` field is not being changed.
+     */
+    function isUpdatingOwnUserDoc(userId) {
+      return isOwner(userId) && isExistingDoc() && request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates creation of a subcollection document, ensuring the owner
+     * is creating it and the denormalized `userId` field matches the path.
+     */
+    function isCreatingOwnSubDoc(userId) {
+      return isOwner(userId) && request.resource.data.userId == userId;
+    }
+    
+    /**
+     * Validates update of a subcollection document, ensuring the owner
+     * is updating it and the denormalized `userId` is not changed.
+     */
+    function isUpdatingOwnSubDoc(userId) {
+      return isOwner(userId) && isExistingDoc() && request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * @description Manages user profile documents. A user can create and manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) A new user signs up: auth.uid = 'user_123', path = '/users/user_123'.
+     * @deny (list) An authenticated user tries to list all other users in the system.
+     * @principle Enforces self-service profile management and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+      allow create: if isCreatingOwnUserDoc(userId);
+      allow update: if isUpdatingOwnUserDoc(userId) || (isAdmin() && isExistingDoc());
+      allow delete: if false;
+
+      /**
+       * @description Stores user-specific water meter readings.
+       * @path /users/{userId}/meterReadings/{meterReadingId}
+       * @allow (create) An authenticated user submits a new reading for themselves: auth.uid = 'user_123', path = '/users/user_123/meterReadings/reading_abc'.
+       * @deny (get) A user tries to read another user's meter readings: auth.uid = 'user_456', path = '/users/user_123/meterReadings/reading_abc'.
+       * @principle Restricts access to a user's own data tree using path-based ownership.
+       */
+      match /meterReadings/{meterReadingId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isCreatingOwnSubDoc(userId);
+        allow update: if isUpdatingOwnSubDoc(userId);
+        allow delete: if isOwner(userId) && isExistingDoc();
+      }
+
+      /**
+       * @description Stores user-specific bills. Users can only read their own bills. Admins can manage them.
+       * @path /users/{userId}/bills/{billId}
+       * @allow (get) A user views their own bill: auth.uid = 'user_123', path = '/users/user_123/bills/bill_abc'.
+       * @deny (create) A user attempts to create their own bill document.
+       * @principle Enforces read-only access for users to data generated by a trusted backend/admin process.
+       */
+      match /bills/{billId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isAdmin() && request.resource.data.userId == userId;
+        allow update: if isAdmin() && isExistingDoc();
+        allow delete: if isAdmin() && isExistingDoc();
+
+        /**
+         * @description Stores payment records for a specific bill. Users can create and view their own payments.
+         * @path /users/{userId}/bills/{billId}/payments/{paymentId}
+         * @allow (create) A user pays their own bill: auth.uid = 'user_123', path = '/users/user_123/bills/bill_abc/payments/payment_xyz'.
+         * @deny (list) A user tries to list payments for another user's bill.
+         * @principle Restricts access to a user's own data tree, inheriting ownership from the path.
+         */
+        match /payments/{paymentId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId); // Payment data like `billId` is not validated for auth in prototype mode.
+          allow update: if isOwner(userId) && isExistingDoc();
+          allow delete: if isOwner(userId) && isExistingDoc();
+        }
+      }
+    }
+
+    /**
+     * @description Stores global billing rates. Readable by any signed-in user, but only writable by admins.
+     * @path /billingRates/{billingRateId}
+     * @allow (get) Any authenticated user can fetch the current billing rates.
+     * @deny (create) A non-admin user attempts to add a new billing rate.
+     * @principle Provides public read access for application configuration while securing write operations to administrators.
+     */
+    match /billingRates/{billingRateId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Stores system-detected consumption anomalies. This is sensitive data accessible only by admins.
+     * @path /anomalies/{anomalyId}
+     * @allow (get) An admin views a specific anomaly report: auth.uid has `isAdmin: true`.
+     * @deny (get) A regular user attempts to read any anomaly document.
+     * @principle Secures sensitive operational data using a role-based access control (RBAC) model for administrators.
+     */
+    match /anomalies/{anomalyId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isExistingDoc();
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+  }
+}
