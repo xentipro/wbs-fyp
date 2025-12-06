@@ -23,6 +23,7 @@ import { MoreHorizontal } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { AddUserDialog } from "@/components/admin/add-user-dialog";
+import { EditUserDialog } from "@/components/admin/edit-user-dialog";
 
 export default function AdminUsersPage() {
     const [users, setUsers] = useState<User[]>(initialUsers);
@@ -52,6 +53,14 @@ export default function AdminUsersPage() {
             joinDate: new Date().toISOString().split('T')[0]
         }
         initialUsers.push(userToAdd);
+        setUsers([...initialUsers]);
+    }
+
+    const handleEditUser = (updatedUser: User) => {
+        const userIndex = initialUsers.findIndex(user => user.id === updatedUser.id);
+        if (userIndex > -1) {
+            initialUsers[userIndex] = updatedUser;
+        }
         setUsers([...initialUsers]);
     }
 
@@ -108,7 +117,9 @@ export default function AdminUsersPage() {
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
                                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                                        <EditUserDialog user={user} onEditUser={handleEditUser}>
+                                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Edit</DropdownMenuItem>
+                                        </EditUserDialog>
                                         <DropdownMenuItem onClick={() => handleDeleteUser(user.id)}>Delete</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
