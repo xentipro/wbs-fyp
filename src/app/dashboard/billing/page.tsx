@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -16,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { billingHistory } from "@/lib/data"
+import { useEffect, useState } from "react";
 
 function getBadgeVariant(status: string): "secondary" | "destructive" | "default" {
     switch (status) {
@@ -31,9 +34,11 @@ function getBadgeVariant(status: string): "secondary" | "destructive" | "default
 }
 
 export default function BillingHistoryPage() {
-  // In a real app, you'd get this from the user's session.
-  // For now, we'll hardcode it to '1' for demonstration.
-  const loggedInUserId = '1';
+  const [loggedInUserId, setLoggedInUserId] = useState<string|null>(null);
+
+  useEffect(() => {
+    setLoggedInUserId(sessionStorage.getItem('loggedInUserId'));
+  }, [])
 
   const userBills = billingHistory
     .filter(bill => bill.userId === loggedInUserId)

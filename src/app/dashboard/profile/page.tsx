@@ -9,24 +9,35 @@ import { useToast } from '@/hooks/use-toast';
 import { users } from '@/lib/data';
 
 export default function ProfilePage() {
-  const loggedInUserId = '1'; // Mock logged-in user ID
+  const [loggedInUserId, setLoggedInUserId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
-    // Load user data from the central 'users' array
-    const currentUser = users.find(u => u.id === loggedInUserId);
-    if (currentUser) {
-      setName(currentUser.name);
-      setEmail(currentUser.email);
-      setAddress(currentUser.address);
+    const userId = sessionStorage.getItem('loggedInUserId');
+    setLoggedInUserId(userId);
+    if (userId) {
+      const currentUser = users.find(u => u.id === userId);
+      if (currentUser) {
+        setName(currentUser.name);
+        setEmail(currentUser.email);
+        setAddress(currentUser.address);
+      }
     }
-  }, [loggedInUserId]);
+  }, []);
 
   const handleSaveChanges = () => {
-    // Find the user in the central 'users' array and update their data
+    if (!loggedInUserId) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "No logged in user found.",
+        });
+        return;
+    }
+
     const userIndex = users.findIndex(u => u.id === loggedInUserId);
     if (userIndex !== -1) {
       users[userIndex] = {
@@ -47,10 +58,6 @@ export default function ProfilePage() {
             description: "Could not find user to update.",
         });
     }
-
-    // Note: In a real app, this would be an API call.
-    // The change to the `users` array will be reflected in the admin panel
-    // because it reads from the same in-memory data source.
   };
 
   return (

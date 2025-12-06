@@ -17,9 +17,14 @@ import {
 } from '@/components/ui/table';
 import { iotReadings } from '@/lib/data';
 import { format } from 'date-fns';
+import { useEffect, useState } from 'react';
 
 export default function IotReadingsPage() {
-  const loggedInUserId = '1';
+  const [loggedInUserId, setLoggedInUserId] = useState<string|null>(null);
+
+  useEffect(() => {
+    setLoggedInUserId(sessionStorage.getItem('loggedInUserId'));
+  }, [])
 
   const userReadings = iotReadings
     .filter(reading => reading.userId === loggedInUserId)

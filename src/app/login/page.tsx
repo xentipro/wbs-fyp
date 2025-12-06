@@ -23,6 +23,7 @@ export default function LoginPage() {
     const user = users.find(user => user.email === email);
 
     if (user && user.password === password) {
+      sessionStorage.setItem('loggedInUserId', user.id);
       router.push('/dashboard');
     } else if (!email || !password) {
       toast({

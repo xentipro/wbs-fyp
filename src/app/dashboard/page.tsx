@@ -1,3 +1,4 @@
+'use client';
 
 import {
   CreditCard,
@@ -14,9 +15,14 @@ import {
 } from "@/components/ui/card"
 import { billingHistory, usageData } from "@/lib/data"
 import { UsageOverviewChart } from "@/components/dashboard/usage-overview-chart"
+import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
-    const loggedInUserId = '1';
+    const [loggedInUserId, setLoggedInUserId] = useState<string|null>(null);
+
+    useEffect(() => {
+      setLoggedInUserId(sessionStorage.getItem('loggedInUserId'));
+    }, [])
 
     const userBills = billingHistory.filter(b => b.userId === loggedInUserId);
 

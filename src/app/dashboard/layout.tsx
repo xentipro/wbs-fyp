@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   History,
   User,
@@ -13,6 +13,7 @@ import { Logo } from "@/components/common/logo";
 import { NavMenu } from "@/components/common/nav-menu";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
 
 export default function DashboardLayout({
   children,
@@ -20,6 +21,15 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    const loggedInUserId = sessionStorage.getItem('loggedInUserId');
+    if (!loggedInUserId) {
+      router.replace('/login');
+    }
+  }, [router]);
+  
   const menuItems = [
     {
       href: "/dashboard",
@@ -42,6 +52,11 @@ export default function DashboardLayout({
       icon: User,
     },
   ];
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('loggedInUserId');
+    router.push('/');
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -72,8 +87,8 @@ export default function DashboardLayout({
               ))}
             </nav>
             <div className="ml-auto">
-              <Button asChild variant="outline">
-                <Link href="/">Log out</Link>
+              <Button onClick={handleLogout} variant="outline">
+                Log out
               </Button>
             </div>
         </div>
